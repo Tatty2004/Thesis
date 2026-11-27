@@ -1,5 +1,5 @@
-# op40 retrain (2026-11-27), variant b: final_multi_d256L4h8 continued (--init its best.pt) on real_multi_op40 = real_multi_full (1715 shards)
-# + op40 on-policy (37 of 40 training-side pairs, 185 shards; p37-p39 lost to ENOSPC 11-24); lr 0.0005, 1380 min cosine.
+# op40 retrain (2026-11-27), variant b (23 h): final_multi_d256L4h8 continued (--init its best.pt) on real_multi_op40 = real_multi_full (1715 shards)
+# + op40 on-policy (all 40 training-side pairs, 200 shards; p37-p39 regenerated 11-27); lr 0.0005, 1380 min cosine (same recipe as the final retrain).
 data:
   dir: /n/fs/ugrad/ug27/rb5709/Thesis/results/valuenet/data/real_multi_op40
   holdout_fraction: 0.05
