@@ -26,7 +26,25 @@ LOCAL="${TMPDIR:-/tmp}/$USER-valuenet-$SLURM_JOB_ID"
 mkdir -p "$LOCAL"
 trap 'rm -rf "$NUMBA_CACHE_DIR" "$LOCAL"' EXIT
 if [[ -n ${STAGE:-} ]]; then
-    mkdir -p "$LOCAL/data" && cp "$STAGE"/*.h5 "$LOCAL/data/" && echo "staged $(ls "$LOCAL/data" | wc -l) shards from $STAGE"
+    mkdir -p "$LOCAL/data" && cp "$STAGE"/*.h5 "$LOCAL/data/" || { echo "staging copy failed"; exit 1; }
+    echo "staged $(ls "$LOCAL/data" | wc -l) shards from $STAGE"
+    # Scratch has returned bad bytes on reads (2026-11-27: a shard failed HDF5 decompression once, then read
+    # fine), so read every staged shard in full and recopy the ones that fail.
+    for try in 1 2 3 4; do
+        bad=$($PY -I -c "
+import glob, os, sys, h5py
+for p in sorted(glob.glob(sys.argv[1] + '/*.h5')):
+    try:
+        with h5py.File(p, 'r') as f:
+            f.visititems(lambda n, o: o[()] if isinstance(o, h5py.Dataset) else None)
+    except Exception:
+        print(os.path.basename(p))
+" "$LOCAL/data")
+        [[ -z $bad ]] && { echo "staged shards verified (pass $try)"; break; }
+        [[ $try == 4 ]] && { echo "staged shards still unreadable after 3 recopies: $bad"; exit 1; }
+        echo "pass $try: recopying $(echo $bad | wc -w) unreadable shards: $bad"
+        for b in $bad; do cp "$STAGE/$b" "$LOCAL/data/$b"; done
+    done
 fi
 ARGS=("${@//@LOCAL@/$LOCAL}")
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader || true
