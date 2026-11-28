@@ -28,15 +28,18 @@ trap 'rm -rf "$NUMBA_CACHE_DIR" "$LOCAL"' EXIT
 if [[ -n ${STAGE:-} ]]; then
     mkdir -p "$LOCAL/data" && cp "$STAGE"/*.h5 "$LOCAL/data/" || { echo "staging copy failed"; exit 1; }
     echo "staged $(ls "$LOCAL/data" | wc -l) shards from $STAGE"
-    # Scratch has returned bad bytes on reads (2026-11-27: a shard failed HDF5 decompression once, then read
-    # fine), so read every staged shard in full and recopy the ones that fail.
+    # Shards written while scratch was full can hold corrupt compressed chunks that only fail mid-training
+    # (2026-11-27), so read every dataset of every staged shard and recopy the ones that fail.
     for try in 1 2 3 4; do
         bad=$($PY -I -c "
 import glob, os, sys, h5py
 for p in sorted(glob.glob(sys.argv[1] + '/*.h5')):
     try:
         with h5py.File(p, 'r') as f:
-            f.visititems(lambda n, o: o[()] if isinstance(o, h5py.Dataset) else None)
+            names = []  # visititems stops at the first callback that returns non-None
+            f.visititems(lambda n, o: names.append(n) if isinstance(o, h5py.Dataset) else None)
+            for n in names:
+                f[n][()]
     except Exception:
         print(os.path.basename(p))
 " "$LOCAL/data")
