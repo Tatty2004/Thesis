@@ -1,0 +1,72 @@
+{
+ "results/valuenet/net/sweep_multi_b32/best.pt": {
+  "loss": 8.28034852941831e-05,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.009147677776346713,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_base/best.pt": {
+  "loss": 8.659667149186134e-05,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.009360125931564472,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_d128L6/best.pt": {
+  "loss": 7.396270458896955e-05,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.00868276115939568,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_d192L4/best.pt": {
+  "loss": 6.48562510808309e-05,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.008079280046546719,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_d256L3/best.pt": {
+  "loss": 6.42654982705911e-05,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.008023628467953731,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_d256L4h8/best.pt": {
+  "loss": 6.277833258112272e-05,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.00800780906524619,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_drop0.1/best.pt": {
+  "loss": 0.00010416631276408832,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.010474041427362695,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_lr2e-3_b32/best.pt": {
+  "loss": 8.74046596388022e-05,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.009390204344733697,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_lr3e-4/best.pt": {
+  "loss": 8.817919219533602e-05,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.009538709335568675,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ },
+ "results/valuenet/net/sweep_multi_pool_d256L4/best.pt": {
+  "loss": 0.00013636650145053863,
+  "zero_loss": 0.01806813589731852,
+  "hand_mae": 0.01171044040330588,
+  "hand_mae_floor": 0.0,
+  "samples": 6000
+ }
+}

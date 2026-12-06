@@ -1,0 +1,37 @@
+{
+ "winner": "results/valuenet/net/op40_d256L4h8_long2/best.pt",
+ "val3_mean_hand_mae": {
+  "results/valuenet/net/final_multi_d256L4h8/best.pt": 0.011656717342075809,
+  "results/valuenet/net/op40_d256L4h8_b/best.pt": 0.009684852043262594,
+  "results/valuenet/net/op40_d256L4h8_long/best.pt": 0.009372578049967793,
+  "results/valuenet/net/op40_d256L4h8_long2/best.pt": 0.008994977171507894
+ },
+ "per_set": {
+  "results/valuenet/net/final_multi_d256L4h8/best.pt": [
+   0.013508888978026705,
+   0.00940902185417751,
+   0.012052241194023214
+  ],
+  "results/valuenet/net/op40_d256L4h8_b/best.pt": [
+   0.010867348332425112,
+   0.007674977232921005,
+   0.010512230564441663
+  ],
+  "results/valuenet/net/op40_d256L4h8_long/best.pt": [
+   0.01047342583322434,
+   0.0074942413233537696,
+   0.010150066993325272
+  ],
+  "results/valuenet/net/op40_d256L4h8_long2/best.pt": [
+   0.009878122161839078,
+   0.0071488248397756846,
+   0.00995798451290892
+  ]
+ },
+ "evals": [
+  "results/valuenet/net/turn_freeze_eval_val3_v0.json",
+  "results/valuenet/net/turn_freeze_eval_val3_v1.json",
+  "results/valuenet/net/turn_freeze_eval_val3_v2.json"
+ ],
+ "frozen": "2026-12-01 11:05"
+}

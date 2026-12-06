@@ -1,0 +1,30 @@
+{
+ "results/valuenet/net/final_multi_d256L4h8/best.pt": {
+  "loss": 8.76799151301384e-05,
+  "zero_loss": 0.021193836212158205,
+  "hand_mae": 0.00940902185417751,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ },
+ "results/valuenet/net/op40_d256L4h8_b/best.pt": {
+  "loss": 5.741106346249581e-05,
+  "zero_loss": 0.021193836212158205,
+  "hand_mae": 0.007674977232921005,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ },
+ "results/valuenet/net/op40_d256L4h8_long/best.pt": {
+  "loss": 5.505622178316116e-05,
+  "zero_loss": 0.021193836212158205,
+  "hand_mae": 0.0074942413233537696,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ },
+ "results/valuenet/net/op40_d256L4h8_long2/best.pt": {
+  "loss": 5.023404955863953e-05,
+  "zero_loss": 0.021193836212158205,
+  "hand_mae": 0.0071488248397756846,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ }
+}

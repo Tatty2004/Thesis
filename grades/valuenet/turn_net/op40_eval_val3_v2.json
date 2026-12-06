@@ -1,0 +1,9 @@
+{
+ "results/valuenet/net/final_multi_d256L4h8/best.pt": {
+  "loss": 0.00014862440526485442,
+  "zero_loss": 0.02141770076751709,
+  "hand_mae": 0.012052241194023214,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ }
+}

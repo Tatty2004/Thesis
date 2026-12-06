@@ -1,0 +1,37 @@
+{
+ "results/valuenet/net/final_multi_d256L4h8/best.pt": {
+  "loss": 0.00014862439781427382,
+  "zero_loss": 0.021417699813842773,
+  "hand_mae": 0.012052241194023214,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ },
+ "results/valuenet/net/final_multi_d192L4/best.pt": {
+  "loss": 0.0001731581911444664,
+  "zero_loss": 0.021417699813842773,
+  "hand_mae": 0.013069119618229996,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ },
+ "results/valuenet/net/final_multi_d256L3/best.pt": {
+  "loss": 0.00018308527022600174,
+  "zero_loss": 0.021417699813842773,
+  "hand_mae": 0.013283982389398204,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ },
+ "results/valuenet/net/sweep_multi_d256L4h8/best.pt": {
+  "loss": 0.00032881243526935576,
+  "zero_loss": 0.021417699813842773,
+  "hand_mae": 0.018125494385878533,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ },
+ "results/valuenet/net/sweep_multi_d192L4/best.pt": {
+  "loss": 0.0003731653392314911,
+  "zero_loss": 0.021417699813842773,
+  "hand_mae": 0.019046252746227395,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ }
+}

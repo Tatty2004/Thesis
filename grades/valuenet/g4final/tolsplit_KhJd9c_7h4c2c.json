@@ -1,0 +1,55 @@
+{
+ "base": {
+  "exploitability": 0.030610833143758412,
+  "br_value_p0": -0.1081714102635388,
+  "br_value_p1": 0.16939307655105562
+ },
+ "tight": {
+  "results/valuenet/real/g4final_KhJd9c_7h4c2c_tol3e-4": {
+   "tol": 0.0003,
+   "deals": 207,
+   "sample_result": {
+    "exploitability": 0.03019323186322978,
+    "br_value_p0": -0.10852859504569587,
+    "br_value_p1": 0.16891505877215543
+   },
+   "sample_delta": {
+    "exploitability": -0.00041760128052863166,
+    "br_value_p0": -0.0003571847821570717,
+    "br_value_p1": -0.0004780177789001916
+   },
+   "estimated_full": {
+    "exploitability": 0.026434820338472095,
+    "br_value_p0": -0.11174325808510951,
+    "br_value_p1": 0.1646128987620537
+   },
+   "iterations_ratio": 1.6186481508824009,
+   "mean_gpu_seconds_per_deal": 708.8614401877205,
+   "resolves_at_iteration_cap": 0,
+   "largest_gap_over_mass": 0.09715354744444925
+  },
+  "results/valuenet/real/g4final_KhJd9c_7h4c2c_tol1e-4": {
+   "tol": 0.0001,
+   "deals": 207,
+   "sample_result": {
+    "exploitability": 0.03008857327868745,
+    "br_value_p0": -0.10861438919121098,
+    "br_value_p1": 0.16879153574858588
+   },
+   "sample_delta": {
+    "exploitability": -0.0005222598650709634,
+    "br_value_p0": -0.0004429789276721857,
+    "br_value_p1": -0.0006015408024697411
+   },
+   "estimated_full": {
+    "exploitability": 0.025388234493048778,
+    "br_value_p0": -0.11260119954026065,
+    "br_value_p1": 0.1633776685263582
+   },
+   "iterations_ratio": 2.616542200601478,
+   "mean_gpu_seconds_per_deal": 1134.415747431837,
+   "resolves_at_iteration_cap": 0,
+   "largest_gap_over_mass": 0.03239271209110903
+  }
+ }
+}

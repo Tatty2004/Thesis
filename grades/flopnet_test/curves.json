@@ -1,0 +1,582 @@
+{
+ "costs": {
+  "a": {
+   "labels": 3444,
+   "a5000_seconds_per_label": 41.87615321426355,
+   "a5000_hours": 40.061519908312135,
+   "gpu_seconds_per_label_median": {
+    "NVIDIA GeForce RTX 2080 Ti": 53.00233892002143,
+    "NVIDIA RTX A6000": 39.93220579903573,
+    "NVIDIA L40": 36.552850223495625,
+    "NVIDIA RTX A5000": 43.05400557105895
+   },
+   "labels_by_gpu": {
+    "NVIDIA GeForce RTX 2080 Ti": 2723,
+    "NVIDIA RTX A6000": 231,
+    "NVIDIA L40": 166,
+    "NVIDIA RTX A5000": 324
+   }
+  },
+  "b": {
+   "labels": 150,
+   "a5000_seconds_per_label": 1303.9566997664397,
+   "a5000_hours": 54.331529156934984,
+   "gpu_seconds_per_label_median": {
+    "NVIDIA RTX A6000": 1115.532931631431,
+    "NVIDIA RTX A5000": 1303.0728599180002
+   },
+   "labels_by_gpu": {
+    "NVIDIA RTX A6000": 110,
+    "NVIDIA RTX A5000": 40
+   }
+  },
+  "c": {
+   "labels": 415,
+   "a5000_seconds_per_label": 343.0018491884148,
+   "a5000_hours": 39.540490948108925,
+   "gpu_seconds_per_label_median": {
+    "NVIDIA GeForce RTX 2080 Ti": 383.2427454139106,
+    "NVIDIA RTX A6000": 262.08884210756514,
+    "NVIDIA RTX A5000": 349.15259028441506
+   },
+   "labels_by_gpu": {
+    "NVIDIA GeForce RTX 2080 Ti": 355,
+    "NVIDIA RTX A6000": 30,
+    "NVIDIA RTX A5000": 30
+   }
+  },
+  "eval": {
+   "labels": 67,
+   "a5000_seconds_per_label": 2498.726005960499,
+   "a5000_hours": 46.504067333153735,
+   "gpu_seconds_per_label_median": {
+    "NVIDIA RTX A6000": 2218.1844243999803,
+    "NVIDIA RTX A5000": 2412.589286461938
+   },
+   "labels_by_gpu": {
+    "NVIDIA RTX A6000": 48,
+    "NVIDIA RTX A5000": 19
+   }
+  },
+  "smoke_a": {
+   "labels": 4,
+   "a5000_seconds_per_label": 52.06281140149804,
+   "a5000_hours": 0.05784756822388671,
+   "gpu_seconds_per_label_median": {
+    "NVIDIA GeForce RTX 2080 Ti": 51.56748835754115
+   },
+   "labels_by_gpu": {
+    "NVIDIA GeForce RTX 2080 Ti": 4
+   }
+  },
+  "smoke_e": {
+   "labels": 2,
+   "a5000_seconds_per_label": 417.42140603702865,
+   "a5000_hours": 0.23190078113168258,
+   "gpu_seconds_per_label_median": {
+    "NVIDIA GeForce RTX 2080 Ti": 417.42140603702865
+   },
+   "labels_by_gpu": {
+    "NVIDIA GeForce RTX 2080 Ti": 2
+   }
+  }
+ },
+ "curves": {
+  "a": {
+   "points": [
+    {
+     "n": 180,
+     "eval_mae": 0.0793850684282344,
+     "seeds": 2,
+     "spread": 0.0023552150993991217,
+     "label_a5000_hours": 2.0938076607131775
+    },
+    {
+     "n": 250,
+     "eval_mae": 0.072269800612735,
+     "seeds": 2,
+     "spread": 0.001144145266527244,
+     "label_a5000_hours": 2.908066195434969
+    },
+    {
+     "n": 500,
+     "eval_mae": 0.055489189367940686,
+     "seeds": 2,
+     "spread": 0.0013814353796100937,
+     "label_a5000_hours": 5.816132390869938
+    },
+    {
+     "n": 1000,
+     "eval_mae": 0.04948031386494299,
+     "seeds": 2,
+     "spread": 0.0005854655963737562,
+     "label_a5000_hours": 11.632264781739876
+    },
+    {
+     "n": 2000,
+     "eval_mae": 0.040702601641900114,
+     "seeds": 1,
+     "spread": 0.0,
+     "label_a5000_hours": 23.26452956347975
+    },
+    {
+     "n": 3444,
+     "eval_mae": 0.03340915402361875,
+     "seeds": 1,
+     "spread": 0.0,
+     "label_a5000_hours": 40.061519908312135
+    }
+   ],
+   "fit": {
+    "slope": -0.2832944622553475,
+    "c": 0.34155108981377236,
+    "at": {
+     "10000": 0.02513493846831099,
+     "30000": 0.01841246851022085,
+     "100000": 0.013091317750945661,
+     "300000": 0.00958997676284265
+    }
+   }
+  },
+  "b_k400": {
+   "points": [
+    {
+     "n": 150,
+     "eval_mae": 0.09244178371671427,
+     "seeds": 2,
+     "spread": 0.0016562028487199926,
+     "label_a5000_hours": null
+    }
+   ],
+   "fit": null
+  },
+  "b_k50": {
+   "points": [
+    {
+     "n": 150,
+     "eval_mae": 0.0919090929885672,
+     "seeds": 2,
+     "spread": 0.0020028134250454216,
+     "label_a5000_hours": null
+    }
+   ],
+   "fit": null
+  },
+  "b": {
+   "points": [
+    {
+     "n": 90,
+     "eval_mae": 0.11502717912615396,
+     "seeds": 2,
+     "spread": 0.00022721053320659546,
+     "label_a5000_hours": 32.59891749416099
+    },
+    {
+     "n": 150,
+     "eval_mae": 0.091898986492942,
+     "seeds": 2,
+     "spread": 0.0016460026941892691,
+     "label_a5000_hours": 54.331529156934984
+    }
+   ],
+   "fit": null
+  },
+  "c": {
+   "points": [
+    {
+     "n": 180,
+     "eval_mae": 0.07758754901992412,
+     "seeds": 2,
+     "spread": 0.004699893689199153,
+     "label_a5000_hours": 17.15009245942074
+    },
+    {
+     "n": 250,
+     "eval_mae": 0.07242677927043106,
+     "seeds": 2,
+     "spread": 0.0021536340252156366,
+     "label_a5000_hours": 23.81957286030658
+    },
+    {
+     "n": 415,
+     "eval_mae": 0.05924673634319663,
+     "seeds": 2,
+     "spread": 0.00024944588695955533,
+     "label_a5000_hours": 39.540490948108925
+    }
+   ],
+   "fit": {
+    "slope": -0.32911330721106863,
+    "c": 0.43498547467683363,
+    "at": {
+     "10000": 0.020990439215946104,
+     "30000": 0.014621588997229398,
+     "100000": 0.009838031729171656,
+     "300000": 0.006853008410437222
+    }
+   }
+  }
+ },
+ "runs": [
+  {
+   "run": "flopnet_a_n1000_s0",
+   "arm": "a",
+   "n": 1000,
+   "seed": 0,
+   "train": 859,
+   "val": 141,
+   "epochs": 400,
+   "best_epoch": 216,
+   "eval_mae": 0.04918758106675611,
+   "eval_mae_last": 0.05100513865470207,
+   "val_mae": 0.05696536569750043,
+   "minutes": 17.799666666666667,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_a_n1000_s1",
+   "arm": "a",
+   "n": 1000,
+   "seed": 1,
+   "train": 859,
+   "val": 141,
+   "epochs": 400,
+   "best_epoch": 176,
+   "eval_mae": 0.049773046663129865,
+   "eval_mae_last": 0.05218738720684013,
+   "val_mae": 0.055739842066649815,
+   "minutes": 17.896333333333335,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_a_n180_s0",
+   "arm": "a",
+   "n": 180,
+   "seed": 0,
+   "train": 171,
+   "val": 9,
+   "epochs": 400,
+   "best_epoch": 101,
+   "eval_mae": 0.08056267597793396,
+   "eval_mae_last": 0.0766969391642341,
+   "val_mae": 0.057883160340011536,
+   "minutes": 6.3875,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_a_n180_s1",
+   "arm": "a",
+   "n": 180,
+   "seed": 1,
+   "train": 171,
+   "val": 9,
+   "epochs": 400,
+   "best_epoch": 191,
+   "eval_mae": 0.07820746087853483,
+   "eval_mae_last": 0.08225182073667181,
+   "val_mae": 0.062211177042957866,
+   "minutes": 5.5343333333333335,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_a_n2000_s0",
+   "arm": "a",
+   "n": 2000,
+   "seed": 0,
+   "train": 1773,
+   "val": 227,
+   "epochs": 400,
+   "best_epoch": 169,
+   "eval_mae": 0.040702601641900114,
+   "eval_mae_last": 0.042514363531464996,
+   "val_mae": 0.047672279117226025,
+   "minutes": 23.990333333333336,
+   "gpu": "NVIDIA RTX A6000"
+  },
+  {
+   "run": "flopnet_a_n250_s0",
+   "arm": "a",
+   "n": 250,
+   "seed": 0,
+   "train": 222,
+   "val": 28,
+   "epochs": 400,
+   "best_epoch": 196,
+   "eval_mae": 0.07169772797947137,
+   "eval_mae_last": 0.07209618793661898,
+   "val_mae": 0.07278517316829736,
+   "minutes": 6.5975,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_a_n250_s1",
+   "arm": "a",
+   "n": 250,
+   "seed": 1,
+   "train": 222,
+   "val": 28,
+   "epochs": 400,
+   "best_epoch": 269,
+   "eval_mae": 0.07284187324599861,
+   "eval_mae_last": 0.07565513808660108,
+   "val_mae": 0.07260180834988515,
+   "minutes": 6.591833333333333,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_a_n3444_s0",
+   "arm": "a",
+   "n": 3444,
+   "seed": 0,
+   "train": 3036,
+   "val": 408,
+   "epochs": 400,
+   "best_epoch": 186,
+   "eval_mae": 0.03340915402361875,
+   "eval_mae_last": 0.03523483812263971,
+   "val_mae": 0.039900337341367456,
+   "minutes": 45.51,
+   "gpu": "NVIDIA RTX A5000"
+  },
+  {
+   "run": "flopnet_a_n500_s0",
+   "arm": "a",
+   "n": 500,
+   "seed": 0,
+   "train": 440,
+   "val": 60,
+   "epochs": 400,
+   "best_epoch": 183,
+   "eval_mae": 0.05479847167813564,
+   "eval_mae_last": 0.057519113088864246,
+   "val_mae": 0.06299472778989913,
+   "minutes": 10.241000000000001,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_a_n500_s1",
+   "arm": "a",
+   "n": 500,
+   "seed": 1,
+   "train": 440,
+   "val": 60,
+   "epochs": 400,
+   "best_epoch": 248,
+   "eval_mae": 0.05617990705774573,
+   "eval_mae_last": 0.056872395063330944,
+   "val_mae": 0.06054293896552954,
+   "minutes": 10.2735,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_b_k400_n150_s0",
+   "arm": "b_k400",
+   "n": 150,
+   "seed": 0,
+   "train": 135,
+   "val": 15,
+   "epochs": 400,
+   "best_epoch": 62,
+   "eval_mae": 0.09161368229235428,
+   "eval_mae_last": 0.08799368266421868,
+   "val_mae": 0.09434957607569397,
+   "minutes": 5.402833333333334,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_b_k400_n150_s1",
+   "arm": "b_k400",
+   "n": 150,
+   "seed": 1,
+   "train": 135,
+   "val": 15,
+   "epochs": 400,
+   "best_epoch": 170,
+   "eval_mae": 0.09326988514107427,
+   "eval_mae_last": 0.09307643596305053,
+   "val_mae": 0.08990055966156799,
+   "minutes": 5.212666666666666,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_b_k50_n150_s0",
+   "arm": "b_k50",
+   "n": 150,
+   "seed": 0,
+   "train": 135,
+   "val": 15,
+   "epochs": 400,
+   "best_epoch": 112,
+   "eval_mae": 0.0909076862760445,
+   "eval_mae_last": 0.09071257206024669,
+   "val_mae": 0.09661326954045873,
+   "minutes": 5.468833333333333,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_b_k50_n150_s1",
+   "arm": "b_k50",
+   "n": 150,
+   "seed": 1,
+   "train": 135,
+   "val": 15,
+   "epochs": 400,
+   "best_epoch": 150,
+   "eval_mae": 0.09291049970108992,
+   "eval_mae_last": 0.09337338330771755,
+   "val_mae": 0.09131722102757459,
+   "minutes": 5.460333333333334,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_b_n150_s0",
+   "arm": "b",
+   "n": 150,
+   "seed": 0,
+   "train": 135,
+   "val": 15,
+   "epochs": 400,
+   "best_epoch": 195,
+   "eval_mae": 0.09272198784003663,
+   "eval_mae_last": 0.08906099489040975,
+   "val_mae": 0.09505466138176795,
+   "minutes": 5.769833333333334,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_b_n150_s1",
+   "arm": "b",
+   "n": 150,
+   "seed": 1,
+   "train": 135,
+   "val": 15,
+   "epochs": 400,
+   "best_epoch": 212,
+   "eval_mae": 0.09107598514584736,
+   "eval_mae_last": 0.090928945826833,
+   "val_mae": 0.08880604748286354,
+   "minutes": 5.471166666666666,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_b_n90_s0",
+   "arm": "b",
+   "n": 90,
+   "seed": 0,
+   "train": 83,
+   "val": 7,
+   "epochs": 400,
+   "best_epoch": 205,
+   "eval_mae": 0.11491357385955066,
+   "eval_mae_last": 0.1187959110157319,
+   "val_mae": 0.08678324444926051,
+   "minutes": 4.012,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_b_n90_s1",
+   "arm": "b",
+   "n": 90,
+   "seed": 1,
+   "train": 83,
+   "val": 7,
+   "epochs": 400,
+   "best_epoch": 156,
+   "eval_mae": 0.11514078439275725,
+   "eval_mae_last": 0.11351131433945118,
+   "val_mae": 0.07987209496325366,
+   "minutes": 4.6785,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_c_n180_s0",
+   "arm": "c",
+   "n": 180,
+   "seed": 0,
+   "train": 167,
+   "val": 13,
+   "epochs": 400,
+   "best_epoch": 122,
+   "eval_mae": 0.07523760217532455,
+   "eval_mae_last": 0.07696448127713268,
+   "val_mae": 0.07215336987216699,
+   "minutes": 7.224333333333333,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_c_n180_s1",
+   "arm": "c",
+   "n": 180,
+   "seed": 1,
+   "train": 167,
+   "val": 13,
+   "epochs": 400,
+   "best_epoch": 216,
+   "eval_mae": 0.0799374958645237,
+   "eval_mae_last": 0.08163875220216908,
+   "val_mae": 0.07873360053073214,
+   "minutes": 7.2428333333333335,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_c_n250_s0",
+   "arm": "c",
+   "n": 250,
+   "seed": 0,
+   "train": 235,
+   "val": 15,
+   "epochs": 400,
+   "best_epoch": 277,
+   "eval_mae": 0.07134996225782325,
+   "eval_mae_last": 0.07348584777463703,
+   "val_mae": 0.06120319723296344,
+   "minutes": 7.714333333333333,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_c_n250_s1",
+   "arm": "c",
+   "n": 250,
+   "seed": 1,
+   "train": 235,
+   "val": 15,
+   "epochs": 400,
+   "best_epoch": 167,
+   "eval_mae": 0.07350359628303889,
+   "eval_mae_last": 0.07436710269428275,
+   "val_mae": 0.06933544426152069,
+   "minutes": 7.631,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_c_n415_s0",
+   "arm": "c",
+   "n": 415,
+   "seed": 0,
+   "train": 373,
+   "val": 42,
+   "epochs": 400,
+   "best_epoch": 241,
+   "eval_mae": 0.059371459286676406,
+   "eval_mae_last": 0.062004120723469405,
+   "val_mae": 0.0574911526506023,
+   "minutes": 11.208499999999999,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  {
+   "run": "flopnet_c_n415_s1",
+   "arm": "c",
+   "n": 415,
+   "seed": 1,
+   "train": 373,
+   "val": 42,
+   "epochs": 400,
+   "best_epoch": 182,
+   "eval_mae": 0.05912201339971685,
+   "eval_mae_last": 0.062052110174591335,
+   "val_mae": 0.05600096731294101,
+   "minutes": 15.391333333333334,
+   "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  }
+ ]
+}

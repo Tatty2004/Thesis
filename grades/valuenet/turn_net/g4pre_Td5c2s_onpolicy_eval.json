@@ -1,0 +1,9 @@
+{
+ "results/valuenet/net/sweep_multi_d192L4/best.pt": {
+  "loss": 0.00018256793359072316,
+  "zero_loss": 0.018220995346954486,
+  "hand_mae": 0.01406063766904052,
+  "hand_mae_floor": 0.0,
+  "samples": 1000
+ }
+}
