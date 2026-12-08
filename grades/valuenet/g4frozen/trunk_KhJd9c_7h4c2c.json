@@ -1,0 +1,70 @@
+{
+ "args": {
+  "model": "results/valuenet/net/turn_frozen/best.pt",
+  "flops": "KhJd9c,7h4c2c",
+  "deck": "13,4",
+  "iters": 300,
+  "checks": "50,100,200,300",
+  "trunk": "dcfr",
+  "samples": 1000,
+  "seed": 0,
+  "tol": 0.01,
+  "sub_iters": 5000,
+  "solver": "gpu",
+  "device": "cuda",
+  "no_strategy": false,
+  "amp": true,
+  "fuse": true,
+  "defer": true,
+  "part": null,
+  "out": "results/valuenet/real/g4frozen_KhJd9c_7h4c2c"
+ },
+ "features": {
+  "method": "hand_set",
+  "n_bins": 1035,
+  "board": "onehot",
+  "num_ranks": 13,
+  "num_suits": 4,
+  "board_cards": 4
+ },
+ "turn_deals": 2070,
+ "hands": 1035,
+ "checks": {
+  "50": {
+   "wall_time": 4363.166900678072,
+   "flop_turn": {
+    "exploitability": 0.03360251061171516,
+    "br_value_p0": -0.11212944479431496,
+    "br_value_p1": 0.17933446601774528,
+    "game_value": -0.14816901822273193
+   }
+  },
+  "100": {
+   "wall_time": 8864.00422905432,
+   "flop_turn": {
+    "exploitability": 0.01284218918808537,
+    "br_value_p0": -0.13115886967316717,
+    "br_value_p1": 0.1568432480493379,
+    "game_value": -0.14468049174271796
+   }
+  },
+  "200": {
+   "wall_time": 17113.990018574055,
+   "flop_turn": {
+    "exploitability": 0.006613419699562667,
+    "br_value_p0": -0.1369341615396832,
+    "br_value_p1": 0.15016100093880855,
+    "game_value": -0.14404650053369805
+   }
+  },
+  "300": {
+   "wall_time": 25563.551555654965,
+   "flop_turn": {
+    "exploitability": 0.004933370819150726,
+    "br_value_p0": -0.138450311146777,
+    "br_value_p1": 0.14831705278507845,
+    "game_value": -0.1438808259678397
+   }
+  }
+ }
+}

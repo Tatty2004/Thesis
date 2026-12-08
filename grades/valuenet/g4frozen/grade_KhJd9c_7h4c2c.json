@@ -1,0 +1,10 @@
+{
+ "exploitability": 0.026687045288593482,
+ "br_value_p0": -0.11223430141093076,
+ "br_value_p1": 0.16560839198811772,
+ "resolve_iterations": 25044820,
+ "resolve_largest_gap_over_mass": 0.3239291335505969,
+ "resolve_gpu_seconds": 949438.2038753261,
+ "git": "9a0fe2d",
+ "trunk": "results/valuenet/real/g4frozen_KhJd9c_7h4c2c"
+}
