@@ -56,8 +56,9 @@ the fast evaluator, plus hand-made edge cases for every point above.
 - **Showdowns are the main cost.** For each sampled deal, I evaluate every player's hand on both boards
   over R sampled runouts (n × 2 boards × 100 two-plus-three combinations per runout). That one table
   covers every subset of bettors, so all 2^n ways the betting could go are scored from the same
-  numbers. Expected (from the thesis's GPU kernels, to be measured in step 0): about 10^9 five-card
-  evaluations per second per GPU, so about 8k six-player deals per second at R = 100.
+  numbers. My estimate, to be measured in step 0: about 10^9 five-card evaluations per second per
+  GPU, so about 8k six-player deals per second at R = 100. Even 10x slower would only raise section 5's
+  total to ~2-3k GPU-h.
 - **No datasets to store.** Self-play makes its own data on the fly, so the scratch purge can only
   touch checkpoints, and those are small (~10-50 MB) and get backed up to home.
 
@@ -72,7 +73,8 @@ value of betting and of folding: n ≤ 6, so the later players' 2^(n-k) action c
 enumerated with their probabilities instead of sampled. The only Monte Carlo is in the runouts
 and in which deals are drawn. The advantage network learns v(bet) − v(fold) with linear-CFR
 weights; the current strategy is regret matching on it; a second network learns the average
-strategy (this is the one that gets played). In two-player zero-sum games this converges to Nash.
+strategy (this is the one that gets played). In two-player zero-sum games this approaches Nash, up
+to the networks' error.
 With 3 or more players there is no guarantee, so we measure how far from equilibrium it is
 (section 4); Pluribus used the same kind of self-play successfully in 6-player poker.
 
@@ -100,11 +102,12 @@ Each step must pass before the next starts. Numbers get recorded in `cucurucho/R
    (hand, board) pairs for n = 2..6, and passes every edge case in section 1. Equity of fixed matchups
    agrees with pokerkit within the Monte Carlo error. Measure evaluations per second (CPU numba and GPU).
 1. **Exact small game, 2 players.** A 21-card deck (7 ranks × 3 suits), one fixed flop pair: 3,003 × 252
-   hand pairs × 30 runouts, solved exactly (sequence-form LP or CFR to 1e-9). Pass: Model A's exploitability,
-   computed exactly in that game, is below 1% of the pot.
-2. **Exact restricted game, 3 players.** Full deck, one flop pair, each player's hand drawn from a fixed list of
-   ~300 hands (no card conflicts), payoffs from 10^5 runouts each. Exact NashConv of the learned
-   strategy is computable. Pass: it falls as training goes on, and ends below the baselines' by a wide margin.
+   hand pairs × 30 runouts, solved exactly (sequence-form LP or CFR to 1e-9). Pass: the same self-play
+   code, trained on this small game, reaches an exploitability below 1% of the pot, computed exactly.
+2. **Exact restricted game, 3 players.** Full deck, one flop pair. The other 46 cards are split into
+   three 12-card pools for the players' hands (~200 hands each) and a 10-card pool for the turns and
+   rivers (all 1,260 runouts enumerated), so every payoff and the learned strategy's NashConv are
+   exact. Pass: NashConv falls as training goes on and ends far below the baselines'.
 3. **Full game.** Estimated best response per seat, on held-out flop pairs (split by suit-symmetry
    class, never trained on): sample infosets, and for each one estimate v(bet) and v(fold) under
    the others' strategies with enough inner samples to keep the "max of two noisy estimates" bias

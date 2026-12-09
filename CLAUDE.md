@@ -11,6 +11,7 @@ The work is built in layers. Each layer is a package under `bombpot/` with its o
 | Hold'em | `bombpot/holdem/`, [CLAUDE.md](bombpot/holdem/CLAUDE.md) | Real double-board Hold'em: two hole cards, a 52-card deck, and a range solver that scales. | in progress |
 | Value net | `bombpot/valuenet/`, [PLAN_valuenet.md](bombpot/holdem/PLAN_valuenet.md) | Real no-limit double-board Hold'em: a counterfactual value network at the end of the turn, exact flop+turn solves per flop pair, exact safe river re-solving, exact grading. | in progress (2026-11-09) |
 | PLO | later | The thesis target. | |
+| Cucurucho | `cucurucho/` (top level, outside `bombpot/`), [PLAN.md](cucurucho/PLAN.md) | PLO5 double-board bomb pot with one flop-only round of fixed bet-or-fold, 2 to 6 players, self-play networks. Multiway by the user's decision (2026-12-09); the "no multiway" rule below covers `bombpot/` only. | planned (2026-12-09) |
 
 `bombpot/experiments/` runs the experiments of every layer.
 
