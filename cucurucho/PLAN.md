@@ -86,13 +86,40 @@ random suit permutations and board swaps, so the network learns those symmetries
 
 | | Model | Inputs | Purpose |
 |---|---|---|---|
-| **A** | **Pure self-play** | raw cards only | Your requirement: no hand-made features, no solver labels |
-| B | Self-play + equity features | raw cards + Monte Carlo equity of the hand on each board and its scoop chance (vs random hands) | Tests whether hints speed up learning or improve the result |
+| **A1** | **Pure self-play, SD-CFR** (regret network, linear CFR weights, exact action values) | raw cards only | The CFR family: Nash guarantee heads-up; what Pluribus-style self-play uses |
+| **A2** | **Pure self-play, MMD** (magnetic mirror descent, all-actions policy update with the exact action values, annealed regularization) | raw cards only | The policy-gradient family, which a 2025-26 benchmark found as good as or better than the CFR family |
+| **A3** | **Pure self-play, fictitious play** (best response to the average profile, average net updated with step 1/t) | raw cards only | The method that found near-equilibria in 3-player jam/fold poker, a game with this one's structure |
+| B | Best of A1-A3 + equity features | raw cards + Monte Carlo equity per board, scoop chance, pot share (vs random hands) | Tests whether hints speed up learning or improve the result |
 | C | Joint equity buckets + tabular CFR | buckets of (equity A, equity B, scoop) per (n, seat, history) | Non-neural baseline using the thesis's main idea (joint bucketing); no network at all |
-| — | Baselines | | always bet; bet if scoop-equity > threshold; random |
+| — | Baselines | | always bet; bet if pot-share equity clears the pot odds; random |
 
 Train each one for n = 2 (exploitability is well defined there) and n = 6 (the target). Add n = 3
 if there's time. Next step after these: a single network for every n from 2 to 6.
+
+### What the research says (checked 2026-12-09)
+
+- **CFR family.** Deep CFR (Brown et al. 2019) learns regrets with a network. Single Deep CFR
+  (Steinberger 2019) drops the average-strategy network and did better in poker. DREAM and ESCHER
+  remove the need for a game model by sampling. Here we *have* the model, and each spot is
+  enumerable exactly, so we take exact action values and skip their variance-reduction machinery.
+  One simplification is specific to this game: each player acts once, so a player's own reach is
+  always 1 and the average strategy is a plain weighted mean of the iterates.
+- **Policy gradient family.** Magnetic mirror descent (Sokota et al., ICLR 2023) converges to
+  regularized (quantal response) equilibria in two-player zero-sum games and is competitive with CFR
+  in tabular self-play. The ICLR 2026 benchmark "Reevaluating Policy Gradient Methods for
+  Imperfect-Information Games" (Rudolph et al.) found tuned MMD/PPO as good as or better than NFSP,
+  PSRO, ESCHER and R-NaD in large games. Its last iterate is the strategy, so no averaging is needed.
+- **Three or more players.** CFR then only guarantees a coarse correlated equilibrium, not Nash.
+  Pluribus (Brown & Sandholm 2019) succeeded anyway, but empirically. Ganzfried & Sandholm (AAMAS
+  2008, IJCAI 2009) computed 3-player jam/fold hold'em strategies (one round, fold or bet a fixed
+  amount, like Cucurucho) with fictitious-play-style iteration, and verified ex post that no player
+  could gain more than 0.5% of the buy-in by deviating. Ganzfried (2020) reports fictitious play
+  approximating Nash better than CFR in random multiplayer games. Hence A3, and hence measuring
+  every model the same way: per-seat best-response gains (NashConv) on held-out boards.
+- **Rules reference.** pokerkit's `OmahaHoldemHand` accepts 5 hole cards and applies the exactly-2 /
+  exactly-3 rule (checked: four hearts in hand + one on board is not a flush; a board straight
+  doesn't play). The fast evaluator is checked against it, against a separately written slow
+  ranker, and on all 2,598,960 five-card hands.
 
 ## 4. Gates
 
