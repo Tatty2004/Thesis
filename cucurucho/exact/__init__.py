@@ -10,3 +10,8 @@
 - table.py: TablePolicy (bet probabilities looked up by hand), and reading any Policy into tables.
 - gate.py: `python -m cucurucho.exact.gate --game small_hu|pools3 --policy DIR`.
 """
+from .hu import HUGame  # noqa: E402,F401
+from .pools3 import Pools3  # noqa: E402,F401
+from .small_hu import SmallDeckHU  # noqa: E402,F401
+from .table import TablePolicy, read_table  # noqa: E402,F401
+from .three import ThreeGame  # noqa: E402,F401
