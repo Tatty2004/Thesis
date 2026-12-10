@@ -1,0 +1,484 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcommand{\cfv}{\mathrm{cfv}}
+\newcommand{\br}{\mathrm{br}}
+\newcommand{\expl}{\mathrm{expl}}
+
+\title{Solving heads-up double-board bomb pots:\\progress summary through 8 December 2026}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This note summarizes the thesis work so far: an exact, verified solver stack for
+heads-up double-board bomb pots, the joint-equity-bucketing experiments (toy games and the M1
+real-deck run), and a DeepStack-style value-network solver for the real no-limit Hold'em game. That
+solver now reaches an \emph{exactly measured} exploitability of 0.0247 chips per hand (1.2\% of the
+2-chip starting pot), averaged over three held-out flop pairs. All numbers below were checked
+against the stored result files. Units are chips per hand unless stated; the starting pot is 2
+chips.
+\end{abstract}
+
+\section{The problem}
+
+In a \emph{double-board bomb pot} both players ante, nobody acts before the flop, and two
+boards (A and B) are dealt. Betting rounds follow the flop, the turn and the river, each street
+adding one card to each board. At showdown each board awards half the pot to the better hand
+there, and a tie splits only that half. The thesis target is pot-limit Omaha. The work so far uses
+Hold'em hands (two hole cards) on a 52-card deck as the proxy: it has the same double-board
+structure, but $\binom{46}{2}=1{,}035$ hands per player per flop pair instead of
+$\binom{46}{4}=163{,}185$.
+
+\paragraph{Decomposition by flop pair.} Since nobody acts before the flops, both ranges are
+uniform over the hands that avoid the six flop cards. The game is therefore a chance-weighted
+mixture of independent flop-pair games $F$:
+\begin{equation}
+  v=\sum_F P(F)\,v_F,\qquad \expl(\sigma)=\sum_F P(F)\,\expl_F(\sigma_F).
+\end{equation}
+There are $22{,}100\times18{,}424/2$ unordered flop pairs, and $9{,}273{,}888$ classes up to suit
+permutation and board swap (1,755 for a single board). One flop pair has 1,035 hands per player,
+$46\cdot45=2{,}070$ turn deals (one card per board), and $44\cdot43=1{,}892$ river deals per turn
+deal, so 3.9\,M runouts.
+
+\paragraph{Games.} Two betting games are used.
+\begin{itemize}
+\item \textbf{Limit} (M1 and earlier): ante 1 each, bets of 2/4/4 chips on flop/turn/river, and at most a
+  bet and one raise per street.
+\item \textbf{No-limit} (the value-network solver): ante 1 each (pot 2) and 100 behind. Bets and raises are
+  $\tfrac12$ pot or pot; a size at or above the remaining stack becomes all-in. At most 2 aggressive
+  actions per street. Each street's betting template has 14 nodes and 38 actions. A flop pair has 169
+  betting lines into the river and 349,830 turn-end leaves (deal $\times$ line $\times$ close), and
+  its flop+turn solver state is about 24\,GB in float64.
+\end{itemize}
+
+\section{Foundations and verification}
+
+\paragraph{CFR and DCFR.} For player $p$, infoset $I$ and action $a$, the counterfactual value
+and the instantaneous regret are
+\begin{equation}
+v_p^\sigma(I,a)=\sum_{h\in I}\pi^\sigma_{-p}(h)\sum_{z\sqsupseteq ha}\pi^\sigma(ha,z)\,u_p(z),\qquad
+r^t(I,a)=v_p^{\sigma^t}(I,a)-\sum_b\sigma^t(I,b)\,v_p^{\sigma^t}(I,b),
+\end{equation}
+where $\pi_{-p}$ includes chance. Discounted CFR (Brown and
+Sandholm 2019) accumulates
+\begin{equation}
+R^t(I,a)=d_t\big(R^{t-1}(I,a)\big)\,R^{t-1}(I,a)+r^t(I,a),\qquad
+d_t(x)=\begin{cases}t^\alpha/(t^\alpha+1)&x>0\\ t^\beta/(t^\beta+1)&x\le0,\end{cases}
+\end{equation}
+and plays regret matching: $\sigma^{t+1}(I,a)=R^t_+(I,a)/\sum_bR^t_+(I,b)$ (uniform if no
+regret is positive). The accumulated average strategy is multiplied by $(t/(t+1))^\gamma$ each
+iteration. We use $\alpha=1.5$, $\beta=0$, $\gamma=2$ and alternating updates. The same code runs
+vanilla CFR and CFR+.
+
+\paragraph{Exploitability.} With best-response values
+$\br_p(\sigma)=\max_{\sigma_p'}u_p(\sigma_p',\sigma_{-p})$, the zero-sum game has
+\begin{equation}
+\mathrm{NashConv}(\sigma)=\br_0(\sigma)+\br_1(\sigma),\qquad \expl(\sigma)=\tfrac12\,\mathrm{NashConv}(\sigma),
+\qquad -\br_1\le v_0\le \br_0,
+\end{equation}
+always on the \emph{average} strategy (as in OpenSpiel). Small games are also solved exactly with
+the sequence-form LP (Koller, Megiddo and von Stengel 1994):
+$\max f^\top v$ subject to $Ex=e$, $F^\top v-A^\top x\le0$, $x\ge0$.
+
+\paragraph{Range-form CFR with card removal.} The tree solver stores every terminal, so it tops
+out around $10^7$ terminals. Real double-board Hold'em has about $10^{11}$ flop+turn terminals per flop pair,
+so the main solver works on the \emph{public} tree, with each player's reach a vector over hands
+(``vector-form'' CFR, as in DeepStack and commercial solvers). It is the same algorithm on the same
+game. At a showdown hand $i$'s value is $v_i=\sum_{j\cap i=\emptyset}r_j\,u(i,j)$. Sorting hands by
+strength turns the sum into prefix sums, $O(H)$ per board. Card removal is corrected by
+inclusion–exclusion over the cards of $i$ (Johanson et al.\ 2011):
+\begin{equation}
+\sum_{j\cap i=\emptyset}r_jf(j)=\sum_jr_jf(j)-\sum_{c\in i}\ \sum_{j\ni c}r_jf(j)+r_if(i).
+\end{equation}
+The two boards' showdown terms are computed separately and added. The sweeps are compiled with
+numba, in parallel and serial variants that are tested to agree bit for bit.
+
+\paragraph{Verification ladder.} Every layer was checked against an independent exact reference
+before anything was built on it.
+\begin{itemize}
+\item \textbf{Toy games.} Kuhn: value $-1/18$. Leduc matches OpenSpiel (288 infosets and 1,116
+  terminals with suit isomorphism), and our CFR, CFR+ and DCFR reproduce OpenSpiel's iterates.
+  Board-Leduc, a new double-board toy game, was also implemented from a rules brief by a separate
+  agent. The two agree on every history in 16 configurations (probabilities to $10^{-15}$), and
+  15 injected bugs are all caught. OpenSpiel's best response reproduces ours to $10^{-9}$.
+\item \textbf{Hold'em.}
+  \begin{itemize}
+  \item The evaluator agrees with ACPC's on about 30,000 showdowns and reproduces the category counts
+    of all 2,598,960 five-card hands.
+  \item One-board games match OpenSpiel's \texttt{universal\_poker} history by history. Two-board
+    games match a naive card-by-card reference whose showdowns ACPC judges.
+  \item The range solver reproduces the tree solver: free-running iterates agree to $10^{-9}$, lockstep
+    regrets and best responses to $10^{-12}$. Exact regret ties can send the two down different
+    branches, which is why solvers are compared in lockstep.
+  \end{itemize}
+\item \textbf{First real-deck exact solve (R4).} Flops Ah7c2d\,/\,KsKd9h, limit, flop and turn
+  only. 200 DCFR iterations reach exploitability $5.2\times10^{-4}$ in about 10 minutes on a
+  laptop, with game value $-0.0621$; the values at iterations 10/20/130/200 are
+  0.18/0.050/0.0012/0.00052. One deal's values equal a brute force over every hand pair to
+  $10^{-11}$.
+\end{itemize}
+
+\section{Joint equity bucketing: toy games and M1}
+
+\paragraph{Features.} Against a uniform opponent range, hand $h$ has an equity
+$e_b(h)\in[0,1]$ on each board $b$: its expected share of that board's half at showdown. The
+baseline buckets on the average,
+\begin{equation}
+x_{1\mathrm D}(h)=\tfrac12\big(e_A(h)+e_B(h)\big)\quad(\texttt{avg\_1d}),
+\end{equation}
+and the thesis method clusters the point $(e_A,e_B)$ jointly (\texttt{kmeans\_2d}). On earlier
+streets a hand is a distribution over next-street points; there we compare k-means on the mean point
+with k-means under the earth mover's distance between histograms (\texttt{emd\_2d}). Each board
+is half the pot, so at the river a hand's showdown value against a uniform range is
+$P\,x_{1\mathrm D}(h)$ minus its contribution, \emph{linear} in the average equity. That is one
+reason the 1-D baseline is hard to beat.
+
+\paragraph{Toy games (Board-Leduc, exact).} The bucketed game is solved with DCFR, then mapped
+back and graded exactly (5 seeds; $N\in\{5,6,7\}$ ranks; $k\in\{2,\dots,5\}$). Findings:
+\begin{itemize}
+\item \texttt{kmeans\_2d} did \emph{not} beat \texttt{avg\_1d}: the baseline was lower in 101 of 120 cases.
+  The gap closes at $N=7$.
+\item \texttt{emd\_2d} beat \texttt{kmeans\_2d} modestly (lower in 87 of 120 cases, tied in 19, by at most 0.017).
+\item Total error never increased with $k$.
+\end{itemize}
+Board-Leduc's single private card ties the two boards' equities together, so the real deck was
+needed.
+
+\paragraph{M1: one real flop pair, three streets, 71 hours.} M1 is the limit game on Ah7c2d\,/\,KsKd9h
+with the river sampled (public chance sampling: 64 turn deals $\times$ 4 rivers per iteration,
+Johanson et al.\ 2012). The river was abstracted per turn deal into $k=200$ equity buckets fitted on 50
+rivers. One solve per method ran for about 71 hours; then each checkpoint was graded exactly by
+streaming all 3.9\,M runouts (Table~\ref{tab:m1}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+& \texttt{kmeans\_2d} & \texttt{avg\_1d}\\
+\midrule
+Iterations in 70.7 h & 35,108 & 54,174\\
+Exploitability at 2 h & 0.0872 & 0.0865\\
+Exploitability at the end & \textbf{0.0393} & 0.0792\\
+$\br_0$ / $\br_1$ & $-0.0231$ / 0.1016 & 0.0163 / 0.1421\\
+Game value (player 0) & $-0.0665$ & $-0.0680$\\
+\bottomrule
+\end{tabular}
+\caption{M1: exact exploitability (chips per hand) of the two river abstractions after equal
+solve time. Joint buckets end 2.0$\times$ less exploitable with 35\% fewer iterations. There was one seed
+per method.}
+\label{tab:m1}
+\end{table}
+
+On the real deck the joint 2-D river buckets clearly beat the 1-D baseline, unlike in the toy
+games. But M1 also showed that the design cannot cover the game. It needed 3 days per flop pair, a
+7\,GB checkpoint and a 21-hour exact check, for one of 9.3\,M flop-pair classes. Profiling put
+80\% of each iteration in single-threaded numpy (the river bucket lookup and scatter).
+
+\section{The value-network solver}
+
+\subsection{Design}
+Following DeepStack (Moravčík et al.\ 2017), the game is cut at the end of the turn.
+\begin{enumerate}
+\item A \textbf{counterfactual value network} maps (both 4-card boards, pot and stacks, both ranges) to every
+  hand's value for both players at the end of the turn, averaged over the river.
+\item A \textbf{trunk}: an exact range-form DCFR solve of flop and turn for one flop pair, with the
+  network as the value at every turn-end leaf. It runs for any flop pair, in hours.
+\item \textbf{Safe river re-solving} from the ranges the trunk brings to each river, with the gadget
+  of Burch, Johanson and Bowling (2014).
+\item \textbf{Exact grading}: the trunk is explicit and the river re-solve is deterministic. The streaming
+  exact evaluator computes the true exploitability of the combined strategy on the full
+  three-street game, so the network's error shows up as a number.
+\end{enumerate}
+
+\paragraph{Training targets.} A sample draws a flop pair, a turn card per board, a river betting
+line and its pot $P$ (spread log-uniformly by a factor of 2 around the real pots), and two ranges.
+80\% of the ranges are made by DeepStack's recursive random splitting, 10\% are near-uniform and
+10\% are very peaked. The river subgame below that state is solved with DCFR to a tolerance (in pots),
+and the root values of the average strategy are stored in pots:
+\begin{equation}
+\cfv_p[i]=\frac1P\sum_{j\cap i=\emptyset}r_o[j]\;\mathbb E_{\text{river}}\big[u_p\mid i,j\big],
+\qquad \sum_ir_0[i]\cfv_0[i]+\sum_jr_1[j]\cfv_1[j]=0,
+\end{equation}
+without renormalizing per hand for card removal. The leaf provider converts back to solver units:
+$\mathrm{agg}_p[i]=\cfv_p[i]\cdot P\cdot\big(\sum_hR_o[h]\big)\cdot\kappa_d$, where $R_o$ is the
+opponent's closing reach and $\kappa_d$ the turn deal's chance weight. This conversion was checked to $10^{-12}$
+against a leaf that replays the real river.
+
+\paragraph{GPU river solver.} River subgames have 1,035 hands and 1,892 river deals. A
+float32 PyTorch port of the range solver runs about $7.9\times$ faster than the compiled CPU
+solver at equal iteration counts (2.9\,s vs 22.5\,s per sample at tolerance $10^{-2}$ in the
+benchmark). The CPU solver confirms its exploitabilities to $3\times10^{-5}$ pots. Fusing the
+per-node updates with \texttt{torch.compile} later gave roughly another $2.5\times$
+(approx.). This GPU solver generates the training data, solves the trunk's on-policy river states, and
+does the exact grading.
+
+\paragraph{Networks and loss.} Three families were tried:
+\begin{itemize}
+\item DeepStack's MLP on range histograms over equity bins (\texttt{avg\_1d} or a
+  \texttt{joint\_2d} grid), where a hand takes its bin's value;
+\item a per-hand MLP;
+\item \textbf{HandSetNet}, a network shared across hands, which is the one in use.
+\end{itemize}
+In HandSetNet, hand $i$'s input $x_i$ holds:
+\begin{itemize}
+\item card embeddings plus rank and suit one-hots of its two cards;
+\item pair and suited flags;
+\item turn-end equities on both boards;
+\item card-versus-board rank and suit counts;
+\item both players' range mass at $i$.
+\end{itemize}
+With a global vector $g=\mathrm{MLP}(\text{board},P,\text{stack})$, every block updates
+\begin{equation}
+h_i\mathrel{+}=\mathrm{MLP}\Big(z_i,\ \sum_jr_{0j}z_j,\ \sum_jr_{1j}z_j,\ \overline{z},\
+\sum_{j\cap i\ne\emptyset}r_{pj}z_j,\ \mathrm{Attn}(z)_i,\ g\Big),\qquad z=\mathrm{LN}(h).
+\end{equation}
+Here $\overline z$ is the mean over possible hands, the fifth term is the range-weighted sum over
+the hands that $i$ blocks (for each player), and $\mathrm{Attn}$ is self-attention over possible hands. A
+counterfactual value is itself a range-weighted sum over compatible hands, so these pooled
+statistics are its natural ingredients, and the network is permutation-equivariant over hands. All
+networks end with DeepStack's zero-sum correction,
+$v_p\leftarrow\hat v_p-\delta$ with
+$\delta=\big(\sum r_0\hat v_0+\sum r_1\hat v_1\big)/\big(\sum r_0+\sum r_1\big)$. Training minimizes a
+range-weighted Huber loss in pots ($\delta_H=1$), and models are compared by the range-weighted hand MAE on
+held-out flop pairs:
+\begin{equation}
+L=\frac{\sum_{p,i}w_{p,i}\,H_{\delta_H}(\hat v_{p,i}-v_{p,i})}{\sum_{p,i}w_{p,i}},\qquad
+\mathrm{MAE}=\frac{\sum_{p,i}r_{p,i}\,|\hat v_{p,i}-v_{p,i}|}{\sum_{p,i}r_{p,i}}.
+\end{equation}
+
+\subsection{Small-deck gates: how much leaf error costs}
+Everything was first run on a small deck (5 ranks $\times$ 3 suits, limit betting, flops
+2c3c4d\,/\,5c6d4c), where the full three-street game can be graded exactly.
+\begin{itemize}
+\item \textbf{Gate C1} uses exact river solves as leaves. It first failed because of a bug: the subgame's
+  average strategy was not weighted by root reach. After the fix, the trunk with exact leaves grades
+  0.042 after 100 DCFR iterations (0.031 after 200). This is the reference for networks.
+\item \textbf{Gate E}, the safe re-solver, is safe as the theory requires. Re-solving every river of an
+  equilibrium gives $4.0\times10^{-5}$ (bound $1.7\times10^{-4}$), while \emph{unsafe} re-solving
+  turns the equilibrium's $1.3\times10^{-5}$ into 0.028.
+\item \textbf{Gate F} uses a trained network as the leaf. The first networks graded 0.10–0.14 against
+  C1's 0.042. Figure~\ref{fig:grades}a shows what followed:
+  \begin{itemize}
+  \item exact leaves with injected random noise trace the cost curve, which grows faster than
+    linearly in the leaf error;
+  \item trained networks sit on or slightly below that curve, so a network costs about what random
+    error of its size does;
+  \item ensembling helped only down to about 7.5\% error (about 35\% of the error variance was
+    shared across seeds);
+  \item more data closed the gap: from 40k to 1.6\,M samples the error fell from 15.1\% to 6.3\%
+    (a power law with slope $-0.24$), and the grade fell from 0.120 to 0.0435, against 0.042
+    with exact leaves.
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_grades.pdf}
+\caption{(a) Small deck, 100 trunk iterations, every river safely re-solved. Exact exploitability
+against the turn-end leaf's error on the hands the strategy holds (mean $|\text{error}|$ over mean
+$|\text{value}|$). (b) Real deck: exact exploitability on the three held-out test flop pairs (300
+trunk iterations, re-solve tolerance $10^{-3}$ pots) for three generations of the turn network.}
+\label{fig:grades}
+\end{figure}
+
+\subsection{Real deck: networks}
+The first real-deck data came from one flop pair (Ah7c2d\,/\,KsKd9h). Table~\ref{tab:nets}
+compares network families at equal data. Joint 2-D histograms beat 1-D histograms by 26\%, a
+second data point for joint equity. But the histogram networks hit an information floor:
+\texttt{joint\_2d}'s data slope is only about $-0.1$, versus $-0.24$ for per-hand networks. HandSetNet cut the error
+2.5$\times$. Without its card features the error is 0.0282 instead of 0.0205.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Network (one flop pair, common held-out set) & 8k & 22k & 49k\\
+\midrule
+per-hand MLP & 0.0715 & 0.0565 & 0.0430\\
+histogram MLP, \texttt{avg\_1d} (50 bins) & & 0.0538 & \\
+histogram MLP, \texttt{joint\_2d} ($20\times20$) & 0.0454 & 0.0399 & 0.0372\\
+HandSetNet, pooled ($d$\,256, 4 blocks) & 0.0238 & 0.0200 & 0.0186\\
+HandSetNet, attention ($d$\,128, 3 blocks) & & 0.0155 & 0.0151\\
+\bottomrule
+\end{tabular}
+\caption{Real-deck turn-end hand MAE in pots by training-set size. The mean $|\text{value}|$ on
+this pair is about 0.25 pots.}
+\label{tab:nets}
+\end{table}
+
+\paragraph{On-policy shift and retraining.} The trunk's own turn-end ranges are not like random
+ranges. On states sampled from the solved strategy the attention network's error was 0.0306,
+twice its 0.0151 on random ranges. As in DeepStack, river states sampled from the trunk's average
+strategy were solved exactly and added to the training data. After one round the error on
+the next round's on-policy states was 0.0076, against 0.0255 for the old network. The shift was
+gone.
+
+\paragraph{Many flop pairs.} The final networks train on about 0.8\,M samples from random flop
+pairs (approx.) plus on-policy states from 60 training-side pairs. Flop pairs are split into
+train and held out by suit-isomorphism class, and the three test pairs are never used for training or
+selection. Networks were selected on on-policy states of three \emph{validation} pairs
+(\texttt{val3}). The sweep's best (attention, $d$\,256, 4 blocks, 8 heads) scored 0.0173 there;
+dropout, pooling instead of attention, and lower learning rates were worse. Retraining it on all
+data gave 0.0117, and adding 40 more pairs' on-policy data and training for about 109 hours gave
+0.0090: the \emph{frozen} turn network.
+
+\subsection{Exact grading}
+\paragraph{Safe re-solving.} For every turn deal and betting line reaching the river, the
+re-solving player $p$ solves a gadget game. Each opponent hand $j$ either takes its constraint
+value $c_j$ or enters the river subgame against the new strategy $\sigma'$. Here $c_j$ is the
+network's value of $j$, averaged over the trunk's iterations with the trunk's weights, as DeepStack
+does. The gadget's solution guarantees, per opponent hand,
+\begin{equation}
+\mathrm{CBV}_o^{\sigma'}(j)\le c_j+\varepsilon_j,\qquad\sum_j\varepsilon_j\le\mathrm{NashConv}(\text{gadget}),
+\end{equation}
+in counterfactual (reach-weighted) units,
+so re-solving cannot make the opponent's best response much better than the blueprint allowed.
+The grader solves each of the 2,070 turn deals' gadgets on a GPU to a tolerance (in pots), then
+computes both exact best responses on the full three-street game.
+
+\paragraph{What the exploitability is made of.} On the first pair (Table~\ref{tab:tol}), the
+re-solve tolerance was most of the early grade: 0.088 at $10^{-2}$ against about 0.032 at $10^{-3}$.
+300 trunk iterations instead of 100 bought about 0.010 more. The defaults since 18 November are 300
+iterations and tolerance $10^{-3}$. With the fused GPU path these cost about 250–300 GPU-hours of
+re-solving per graded flop pair.
+Assuming the contributions add, the final network's exploitability on KhJd9c\,/\,7h4c2c splits into:
+\begin{itemize}
+\item tolerance: about 0.005 (0.0306 at $10^{-3}$ against an estimated 0.0254 at $10^{-4}$);
+\item trunk iterations: about 0.005 (the trunk's exploitability against its own leaf values at 300
+  iterations is 0.0046–0.0054 across the test pairs);
+\item network error: about 0.020, two thirds of the total.
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Trunk iterations & tol $10^{-2}$ & $3\times10^{-3}$ & $10^{-3}$\\
+\midrule
+100 & 0.0880 & 0.044 (est.) & 0.032 (est.)\\
+300 & 0.0783 & & \textbf{0.0252} (est.\ 0.0228)\\
+\bottomrule
+\end{tabular}
+\caption{Ah7c2d\,/\,KsKd9h, attention network after one on-policy round. ``est.'' re-solves
+every tenth turn deal at the tighter tolerance and scales the change by 10. The one full grade
+that checks it came out 10\% higher than estimated (0.0252 against 0.0228).}
+\label{tab:tol}
+\end{table}
+
+\subsection{Held-out test pairs}
+Three test flop pairs were drawn at random from the held-out side before any of the networks
+below existed. Table~\ref{tab:g4} and Figure~\ref{fig:grades}b give their exact grades
+(300 iterations, tolerance $10^{-3}$, all 2,070 turn deals each). Each generation of the turn
+network lowered the exploitability on every pair. The frozen network's 23\% lower validation error
+turned into a 12\% lower exploitability, which fits the network being the largest remaining term.
+Player 0 (first to act on every street) is at a disadvantage: the game value lies in
+$[-\br_1,\br_0]$, and for the frozen network $\br_0$ is between $-0.07$ and $-0.11$ on all three
+pairs.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Test flop pair & Preliminary (sweep net) & Final retrain & \textbf{Frozen net}\\
+\midrule
+Td5c2s\,/\,As9h6c & 0.0329 & 0.0272 & 0.0238\\
+AsKh4d\,/\,KdQdTd & 0.0336 & 0.0267 & 0.0237\\
+KhJd9c\,/\,7h4c2c & 0.0388 & 0.0306 & 0.0267\\
+\midrule
+Mean & 0.0351 & 0.0282 & \textbf{0.0247}\\
+\texttt{val3} on-policy hand MAE (pots) & 0.0176 & 0.0117 & 0.0090\\
+\bottomrule
+\end{tabular}
+\caption{Exact exploitability (chips per hand) of the full solver on held-out flop pairs. Each grade
+used about 250–300 GPU-hours of river re-solves. The trunks took 7–10.5 hours each.}
+\label{tab:g4}
+\end{table}
+
+\subsection{Re-solving the turn, and the live viewer}
+For play, the turn is also re-solved in real time: a safe gadget at the turn root, with the
+network as the leaf. Gate T, on the small limit deck, compared the source of the gadget's constraint
+values against the trunk's grade of 0.0251:
+\begin{itemize}
+\item the trunk's averaged turn-root values (DeepStack's choice) give 0.0231 after 100 re-solve
+  iterations and 0.0200 after 300, a pass;
+\item best-response values are too conservative (0.0317 and 0.0275);
+\item an unsafe re-solve gives 0.0233 and 0.0185, but with no guarantee.
+\end{itemize}
+A local strategy viewer uses this chain. On an RTX 2080 Ti a 200-iteration turn re-solve takes about
+8\,s and an exact safe river re-solve about 10\,s.
+
+\section{The flop-end network}
+Real-time play from the flop needs values at the \emph{end of the flop}. Each such value averages
+2,070 turn subgames, and each of those has the turn network as its leaf. Solving every turn deal
+costs about 1,300 A5000-seconds per label. A cheaper unbiased estimator solves only $K$ uniformly
+sampled turn deals $S\subset D$, and uses as a control variate the check-down value $f_d$, which is
+known for every deal from turn-end equities:
+\begin{equation}
+\hat y=\sum_{d\in D}f_d+\frac{|D|}{K}\sum_{d\in S}\big(v_d-f_d\big),\qquad\mathbb E[\hat y]=\sum_{d\in D}v_d.
+\end{equation}
+At matched labelling cost (40–54 A5000-hours per arm), many noisy labels beat few exact ones
+(held-out hand MAE on 67 exact states):
+\begin{itemize}
+\item $K=50$, 3,444 labels: 0.0334;
+\item $K=400$, 415 labels: 0.0592;
+\item exact, 150 labels: 0.0919.
+\end{itemize}
+On the same 150 states, exact, $K=400$ and $K=50$ labels gave 0.0919, 0.0924 and 0.0919, so label
+noise did not matter at this size. A power-law fit (slope $-0.28$) predicts about 0.025 at 10k
+labels and 0.018 at 30k. The production set has 42,899 $K=50$ labels, made with the frozen turn
+network as the leaf (956 of 960 shards readable), and 167 exact held-out test states.
+Three flop networks of increasing size were queued for training on 9 December.
+
+\section{Compute and engineering lessons}
+\begin{itemize}
+\item \textbf{Cost.} M1 was two 71-hour solves on half nodes, plus exact checks of about 12 hours on
+  32 CPUs each (under 4 hours when split over 8 shards). The twelve full exact grades of the value-network solver reported here used about 3,750
+  GPU-hours of river re-solving; data generation and training came on top.
+\item \textbf{Verify before building.} Each new piece was checked against an exact reference: the tree
+  solver, the LP, the full-width solve, OpenSpiel/ACPC, or brute force. Solvers were compared in
+  lockstep because of exact regret ties. Mutation tests confirmed that the references catch
+  bugs. This caught the C1 averaging bug and a numba cache bug that silently ran serial code
+  as parallel.
+\item \textbf{Storage.} Scratch storage deletes files older than about two weeks. A full shared disk
+  truncated or corrupted data shards that still opened cleanly, so every dataset is now read in
+  full before training. Small results and networks are backed up, and grades are committed.
+\item \textbf{Cluster.} A few nodes cause failures (full local disks, slow CPUs, unsupported GPUs)
+  and are excluded. Long jobs checkpoint and resume, and the trunks run from pinned commits.
+\end{itemize}
+
+\section{Status and next steps}
+\begin{itemize}
+\item The full solver (exact trunk, turn network, safe river re-solving) reaches 0.0247 chips per hand on
+  held-out flop pairs, exactly measured. About 0.015 of that is probably network error, if the
+  final retrain's split (tolerance about 0.005, iterations about 0.005) carries over.
+\item Next:
+  \begin{itemize}
+  \item train and test the flop-end network, then solve the flop in real time with it;
+  \item grade the complete real-time pipeline (flop, turn and river re-solving);
+  \item port the evaluator, card-removal sums and features to Omaha hands, the thesis target.
+  \end{itemize}
+\end{itemize}
+
+\paragraph{References.}
+\small
+Brown, Sandholm (2017), safe and nested subgame solving; (2019) solving imperfect-information games via
+discounted regret minimization.
+Burch, Johanson, Bowling (2014), solving imperfect information games using decomposition.
+Johanson, Waugh, Bowling, Zinkevich (2011), accelerating best response calculation in large extensive games.
+Johanson, Bard, Lanctot, Gibson, Bowling (2012), efficient Nash equilibrium approximation through Monte Carlo
+counterfactual regret minimization.
+Koller, Megiddo, von Stengel (1994), fast algorithms for finding randomized strategies in game trees.
+Lanctot et al.\ (2019), OpenSpiel.
+Moravčík et al.\ (2017), DeepStack.
+Waugh et al.\ (2009), abstraction pathologies in extensive games.
+Zinkevich, Johanson, Bowling, Piccione (2007), regret minimization in games with incomplete information.
+
+\end{document}
