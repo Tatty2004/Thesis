@@ -9,12 +9,17 @@ from another stream, write a local helper in your own module and say so in your 
 
 | Stream | Branch / worktree | Owns |
 |---|---|---|
-| core | `cc-core`, `wt/cc-core` | `cucurucho/cards.py`, `reference.py`, `evaluator.py`, `evaluator_torch.py`, `rules.py`, `profile.py`, `deals.py`, `equity.py`, `encode.py`, `policy.py`, `bench.py`; `tests/cucurucho/test_cards*`, `test_evaluator*`, `test_rules*`, `test_profile*`, `test_deals*` |
-| exact | `cc-exact`, `wt/cc-exact` | `cucurucho/exact/` (small-deck HU game, 3-player pool game, exact solvers, exact exploitability/NashConv); `tests/cucurucho/test_exact*` |
-| selfplay | `cc-selfplay`, `wt/cc-selfplay` | `cucurucho/selfplay/` (nets, trainer, SD-CFR, MMD, FP, model B option); `scripts/ionic/cc_train.sbatch`; `tests/cucurucho/test_selfplay*` |
-| buckets | `cc-buckets`, `wt/cc-buckets` | `cucurucho/features.py`, `cucurucho/tabular/` (joint equity buckets + tabular CFR = model C); `tests/cucurucho/test_features*`, `test_tabular*` |
-| eval | `cc-eval`, `wt/cc-eval` | `cucurucho/evaluate/` (Monte Carlo best response, NashConv, round robin, baselines), `cucurucho/play.py`; `scripts/ionic/cc_eval.sbatch`; `tests/cucurucho/test_evaluate*`, `test_play*` |
+| core | `cc-core`, `wt/cc-core` | `cucurucho/cards.py`, `reference.py`, `evaluator.py`, `evaluator_torch.py`, `rules.py`, `profile.py`, `deals.py`, `equity.py`, `encode.py`, `policy.py`, `bench.py`; `tests/cucurucho/test_cc_cards*`, `test_cc_evaluator*`, `test_cc_rules*`, `test_cc_profile*`, `test_cc_deals*` |
+| exact | `cc-exact`, `wt/cc-exact` | `cucurucho/exact/` (small-deck HU game, 3-player pool game, exact solvers, exact exploitability/NashConv); `tests/cucurucho/test_cc_exact*` |
+| selfplay | `cc-selfplay`, `wt/cc-selfplay` | `cucurucho/selfplay/` (nets, trainer, SD-CFR, MMD, FP, model B option); `scripts/ionic/cc_train.sbatch`; `tests/cucurucho/test_cc_selfplay*` |
+| buckets | `cc-buckets`, `wt/cc-buckets` | `cucurucho/features.py`, `cucurucho/tabular/` (joint equity buckets + tabular CFR = model C); `tests/cucurucho/test_cc_features*`, `test_cc_tabular*` |
+| eval | `cc-eval`, `wt/cc-eval` | `cucurucho/evaluate/` (Monte Carlo best response, NashConv, round robin, baselines), `cucurucho/play.py`; `scripts/ionic/cc_eval.sbatch`; `tests/cucurucho/test_cc_evaluate*`, `test_cc_play*` |
 | main | `cucurucho`, `wt/cucurucho` | PLAN.md, DESIGN.md, RESULTS.md, `cucurucho/__init__.py`, merges |
+
+**Test files:** every test under `tests/cucurucho/` is named `test_cc_*.py`, and the folder has no
+`__init__.py`. The repo's pytest uses the default (prepend) import mode, so a `tests/cucurucho/__init__.py`
+makes the test folder import as `cucurucho` and hide the real package, and basenames must be unique
+across `tests/` (`tests/test_rules.py` and a `test_features.py` already exist). Changed by core 2026-12-09.
 
 Merge order into `cucurucho`: core first (in milestones), then exact, buckets, selfplay, eval as they
 pass their tests. Main merges; streams then `git merge cucurucho` into their own branch.
